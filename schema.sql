@@ -1,0 +1,11 @@
+PRAGMA foreign_keys=ON;
+CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, login TEXT UNIQUE NOT NULL, salt TEXT, hash TEXT, role TEXT CHECK(role IN ('admin','client')));
+CREATE TABLE IF NOT EXISTS courses(id INTEGER PRIMARY KEY,title TEXT,tech TEXT,minutes INTEGER,price INTEGER CHECK(price>0));
+CREATE TABLE IF NOT EXISTS slots(id INTEGER PRIMARY KEY,course INTEGER REFERENCES courses(id),stamp TEXT,free INTEGER CHECK(free>=0), UNIQUE(course,stamp));
+CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY,owner INTEGER REFERENCES users(id),name TEXT,phone TEXT,total INTEGER,status TEXT CHECK(status IN ('pending','paid','cancelled')),created TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS items(oid INTEGER REFERENCES orders(id),slot INTEGER REFERENCES slots(id),qty INTEGER CHECK(qty>0),price INTEGER,PRIMARY KEY(oid,slot));
+CREATE TABLE IF NOT EXISTS payments(oid INTEGER PRIMARY KEY REFERENCES orders(id),amount INTEGER,paid TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX IF NOT EXISTS by_owner ON orders(owner,id);
+CREATE INDEX IF NOT EXISTS by_slot ON items(slot);
+INSERT OR IGNORE INTO courses VALUES(1,'Кружка с отпечатком','Ручная лепка',120,2400),(2,'Пиала на круге','Гончарный круг',90,2800),(3,'Тарелка из пласта','Ручная лепка',120,2600);
+INSERT OR IGNORE INTO slots VALUES(1,1,'19 дек · 12:00',4),(2,1,'20 дек · 15:00',1),(3,2,'19 дек · 16:00',2),(4,2,'20 дек · 11:00',0),(5,3,'20 дек · 14:00',3);
